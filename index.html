@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>미팅록 전사</title>
+<!-- 미팅록 작성 프로그램 · 아이폰용 웹앱 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미팅록 전사">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;
+  --bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--sub:#86868B;--line:#E5E5EA;--track:#E8E8ED;
+  --blue:#0071E3;--blue-soft:#E8F1FC;--green:#248A3D;--green-soft:#E8F7EC;--red:#D70015;--red-soft:#FFF2F1;
+  --orange:#C93400;--orange-soft:#FFF3E0;--seg:#FFFFFF;--chip:#EFEFF4}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--sub:#98989D;--line:#38383A;--track:#2C2C2E;
+  --blue:#0A84FF;--blue-soft:#0A2540;--green:#30D158;--green-soft:#0F2A17;--red:#FF453A;--red-soft:#3A1412;
+  --orange:#FF9F0A;--orange-soft:#3A2508;--seg:#636366;--chip:#2C2C2E}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+header h1{font-size:30px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.5px;flex:1}
+.chip{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;min-height:36px}
+.icon-btn{border:0;background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:19px;display:grid;place-items:center}
+.lead{color:var(--sub);font-size:15px;margin:0 0 16px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:0 0 14px}
+.card h2{font-size:13px;font-weight:600;color:var(--sub);margin:0 0 10px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:16px;
+  padding:26px 14px;text-align:center;cursor:pointer}
+.pick b{font-size:18px;color:var(--blue)}
+.pick span{font-size:13px;color:var(--sub)}
+.pick input{display:none}
+.file{display:flex;gap:12px;align-items:center}
+.file .ic{width:44px;height:44px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:20px;flex:none}
+.file .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .mt{font-size:13px;color:var(--sub)}
+.link{border:0;background:none;color:var(--blue);font:inherit;font-size:15px;padding:8px 0}
+.seg{display:flex;background:var(--track);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:8px 4px;border-radius:8px;min-height:36px}
+.seg button.on{background:var(--seg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.models{display:flex;flex-direction:column;gap:0}
+.model{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line)}
+.model:last-child{border-bottom:0}
+.model div{flex:1}
+.model small{display:block;color:var(--sub);font-size:13px}
+.model .ck{color:var(--blue);font-size:18px;visibility:hidden}
+.model.on .ck{visibility:visible}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 0}
+.row span:first-child{color:var(--sub)}
+.go{width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:600;padding:15px;min-height:52px;margin-top:6px}
+.go:disabled{opacity:.45}
+.go.gray{background:var(--chip);color:var(--ink)}
+.bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .3s}
+.status{font-size:15px}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+.msg.err{background:var(--red-soft);color:var(--red)}
+.msg.ok{background:var(--green-soft);color:var(--green)}
+.msg.warn{background:var(--orange-soft);color:var(--orange)}
+.result{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6;max-height:55vh;overflow:auto;
+  background:var(--bg);border-radius:12px;padding:12px;margin:0 0 12px;-webkit-user-select:text;user-select:text}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts button{border:0;border-radius:12px;background:var(--blue-soft);color:var(--blue);font:inherit;font-size:15px;font-weight:600;padding:12px 4px;min-height:46px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist button.open{flex:1;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:11px 0}
+.hist small{display:block;color:var(--sub);font-size:13px}
+.hist button.del{border:0;background:none;color:var(--sub);font-size:15px;padding:10px}
+.steps{margin:0;padding-left:20px;font-size:15px}
+.steps li{margin:0 0 6px}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+dialog{border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.sheet{padding:20px 18px}
+.sheet h3{font-size:24px;margin:0 0 14px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:14px 0 6px}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px}
+.keyrow button{border:0;background:var(--card);color:var(--blue);font:inherit;font-size:15px;border-radius:12px;padding:0 14px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>미팅록 전사</h1>
+    <button class="chip" id="bal" type="button" aria-label="잔액">잔액 —</button>
+    <button class="icon-btn" id="openSet" type="button" aria-label="설정">⚙︎</button>
+  </header>
+  <p class="lead">아이폰 녹음 파일을 골라 글로 바꿉니다. 화자 구분 · 한·영·중</p>
+
+  <div id="note"></div>
+
+  <section class="card" id="pickCard">
+    <label class="pick" id="pickLabel">
+      <input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.mp4,.mov,.caf,.amr,.3gp">
+      <b>녹음 파일 선택</b>
+      <span>음성 메모에서 공유 → '파일에 저장' 한 녹음을 고르세요</span>
+    </label>
+    <div id="fileBox" hidden>
+      <div class="file">
+        <div class="ic" aria-hidden="true">♪</div>
+        <div style="flex:1">
+          <div class="nm" id="fName"></div>
+          <div class="mt" id="fMeta"></div>
+        </div>
+        <button class="link" id="change" type="button">바꾸기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="optCard" hidden>
+    <h2>전사 모델</h2>
+    <div class="models" id="models"></div>
+    <h2 style="margin-top:16px">전사 언어</h2>
+    <div class="seg" id="langs"></div>
+    <div style="margin-top:14px">
+      <div class="row"><span>예상 비용</span><span id="cost">—</span></div>
+      <div class="row"><span>나눠 보낼 조각</span><span id="parts">—</span></div>
+    </div>
+    <button class="go" id="start" type="button">전사 시작</button>
+    <p class="hint">전사가 끝날 때까지 이 화면을 켜 두세요. 다른 앱으로 가거나 화면이 꺼지면 멈출 수 있어요.</p>
+  </section>
+
+  <section class="card" id="progCard" hidden>
+    <div class="status" id="pStatus">준비 중</div>
+    <div class="bar"><i id="pBar"></i></div>
+    <p class="hint" id="pHint"></p>
+    <button class="go gray" id="cancel" type="button">중지</button>
+  </section>
+
+  <section class="card" id="resCard" hidden>
+    <h2 id="rTitle">전사 결과</h2>
+    <div class="result" id="rText" tabindex="0"></div>
+    <div class="acts">
+      <button id="copy" type="button">복사</button>
+      <button id="save" type="button">파일 저장</button>
+      <button id="share" type="button">공유</button>
+    </div>
+    <p class="hint" id="rHint"></p>
+  </section>
+
+  <section class="card" id="histCard" hidden>
+    <h2>최근 전사 (이 폰에만 저장)</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section class="card">
+    <h2>처음 쓰는 법</h2>
+    <ol class="steps">
+      <li>오른쪽 위 ⚙︎ 설정에 OpenRouter API 키를 넣습니다.</li>
+      <li>아이폰 '음성 메모'로 녹음 → 녹음을 눌러 ··· → 공유 → '파일에 저장'.</li>
+      <li>여기서 '녹음 파일 선택' → 저장한 녹음 → '전사 시작'.</li>
+      <li>결과를 복사해 메일·카톡·Claude에 붙이거나 파일로 저장합니다.</li>
+    </ol>
+    <p class="hint">사파리 공유 버튼 → '홈 화면에 추가'를 하면 앱처럼 열 수 있어요.</p>
+  </section>
+
+  <footer>미팅록 작성 프로그램</footer>
+</main>
+
+<dialog id="setDlg">
+  <form class="sheet" method="dialog" id="setForm">
+    <h3>설정</h3>
+    <label class="f" for="key">OpenRouter API 키</label>
+    <div class="keyrow">
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-v1-…">
+      <button type="button" id="showKey">보기</button>
+    </div>
+    <p class="hint">키는 이 폰의 이 브라우저에만 저장되고, 전사 요청할 때 OpenRouter로만 보냅니다.
+      키 발급: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></p>
+    <button class="go" type="submit" id="setDone">완료</button>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+{
+const API = "https://openrouter.ai/api/v1/audio/transcriptions";
+const CREDITS = "https://openrouter.ai/api/v1/credits";
+const MODELS = [
+  {id:"microsoft/mai-transcribe-2.5", name:"MAI Transcribe 2.5", desc:"화자 구분 · 한·중·영 · 저렴 (추천)", perSec:0.10/3600, chunk:1800, diarize:true},
+  {id:"openai/whisper-large-v3-turbo", name:"Whisper Turbo", desc:"가장 빠르고 저렴 · 화자 구분 없음", perSec:0.000003, chunk:600},
+  {id:"openai/gpt-transcribe", name:"GPT Transcribe", desc:"여러 언어 섞인 회의 · 비쌈 · 화자 구분 없음", perSec:0.000075, chunk:600},
+];
+const LANGS = [["자동",""],["한국어","ko"],["English","en"],["中文","zh"]];
+const RATE = 16000, KBPS = 48;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+const S = {
+  key: store.get("mt.key", ""),
+  model: store.get("mt.model", MODELS[0].id),
+  lang: store.get("mt.lang", ""),
+  file: null, duration: 0, running: false, abort: null, result: null,
+};
+if (!MODELS.some(m => m.id === S.model)) S.model = MODELS[0].id;
+
+const model = () => MODELS.find(m => m.id === S.model);
+const clock = sec => { sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
+const dur = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}시간 ${m}분` : m ? `${m}분 ${s}초` : `${s}초`; };
+const usd = v => v < 0.01 ? "$" + v.toFixed(4) : "$" + v.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const note = (text, kind = "err") => { $("note").innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; if (text) $("note").scrollIntoView({block:"nearest"}); };
+
+// ---------- 화면 그리기
+function drawModels(){
+  $("models").innerHTML = MODELS.map(m => `<button type="button" class="model${m.id === S.model ? " on" : ""}" data-id="${m.id}">
+    <div>${esc(m.name)}<small>${esc(m.desc)}</small></div><span class="ck">✓</span></button>`).join("");
+  $("langs").innerHTML = LANGS.map(([n, v]) => `<button type="button" class="${v === S.lang ? "on" : ""}" data-v="${v}">${n}</button>`).join("");
+  drawCost();
+}
+function drawCost(){
+  if (!S.duration) { $("cost").textContent = "—"; $("parts").textContent = "—"; return; }
+  const m = model();
+  $("cost").textContent = "약 " + usd(S.duration * m.perSec);
+  const n = Math.max(1, Math.ceil(S.duration / m.chunk));
+  $("parts").textContent = n === 1 ? "1개 (한 번에)" : `${n}개 (${m.chunk / 60}분씩)`;
+}
+function drawHist(){
+  const h = store.get("mt.hist", []);
+  $("histCard").hidden = !h.length;
+  $("hist").innerHTML = h.map((r, i) => `<li><button type="button" class="open" data-i="${i}">${esc(r.name)}
+    <small>${esc(r.when)} · ${esc(dur(r.duration))} · ${esc(r.model)}</small></button>
+    <button type="button" class="del" data-i="${i}" aria-label="삭제">✕</button></li>`).join("");
+}
+function showResult(r){
+  S.result = r;
+  $("resCard").hidden = false;
+  $("rTitle").textContent = r.name;
+  $("rText").textContent = r.text;
+  $("rHint").textContent = `${r.when} · ${dur(r.duration)} · ${r.model}${r.cost != null ? " · 비용 약 " + usd(r.cost) : ""}`;
+  $("resCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// ---------- 잔액
+async function balance(){
+  if (!S.key) { $("bal").textContent = "키 없음"; return; }
+  try {
+    const r = await fetch(CREDITS, {headers:{Authorization:`Bearer ${S.key}`}});
+    if (r.status === 401) { $("bal").textContent = "키 확인"; return; }
+    const d = (await r.json()).data;
+    $("bal").textContent = "$" + (d.total_credits - d.total_usage).toFixed(2);
+  } catch { $("bal").textContent = "잔액 —"; }
+}
+
+// ---------- 파일 → 16kHz 모노
+async function decode(file){
+  const buf = await file.arrayBuffer();
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const ctx = new Ctx(1, RATE, RATE);
+  const audio = await new Promise((ok, no) => {
+    const p = ctx.decodeAudioData(buf, ok, no);
+    if (p && p.then) p.then(ok, no);
+  });
+  // decodeAudioData 는 16kHz 로 맞춰 주지만 채널은 그대로 → 모노로 합침
+  const n = audio.numberOfChannels, len = audio.length;
+  if (audio.sampleRate !== RATE) throw new Error("이 브라우저는 소리 변환을 지원하지 않습니다");
+  if (n === 1) return audio.getChannelData(0);
+  const mono = new Float32Array(len);
+  for (let c = 0; c < n; c++) { const d = audio.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / n; }
+  return mono;
+}
+
+// ---------- 조각 → mp3 (16kHz · 48kbps, PC 앱과 같은 설정)
+async function toMp3(samples, onTick){
+  const enc = new lamejs.Mp3Encoder(1, RATE, KBPS);
+  const out = [], step = 1152 * 40, pcm = new Int16Array(step);
+  for (let i = 0; i < samples.length; i += step) {
+    const n = Math.min(step, samples.length - i);
+    for (let j = 0; j < n; j++) { const v = samples[i + j]; pcm[j] = v < -1 ? -32768 : v > 1 ? 32767 : v * 32767; }
+    const b = enc.encodeBuffer(n === step ? pcm : pcm.subarray(0, n));
+    if (b.length) out.push(new Uint8Array(b));
+    if ((i / step) % 25 === 0) { onTick(i / samples.length); await new Promise(r => setTimeout(r)); }
+  }
+  const e = enc.flush(); if (e.length) out.push(new Uint8Array(e));
+  return new Blob(out, {type:"audio/mpeg"});
+}
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+
+function speakers(segs, offset){
+  const lines = [];
+  for (const s of segs) {
+    const t = (s.text || "").trim(); if (!t) continue;
+    const last = lines[lines.length - 1];
+    if (last && last.spk === s.speaker) last.text += " " + t;
+    else lines.push({st:(s.start || 0) + offset, spk:s.speaker, text:t});
+  }
+  return lines.map(l => `[${clock(l.st)}] ${/^\d+$/.test(String(l.spk)) ? "화자 " + (Number(l.spk) + 1) : "화자 ?"}: ${l.text}`).join("\n");
+}
+
+async function sendChunk(blob, offset, signal){
+  const m = model();
+  const body = {model:m.id, input_audio:{data:await b64(blob), format:"mp3"}};
+  if (S.lang) body.language = S.lang;
+  if (m.diarize) Object.assign(body, {response_format:"verbose_json", timestamp_granularities:["segment"], diarize:true});
+  const json = JSON.stringify(body);
+  let last;
+  for (let a = 1; a <= 4; a++) {
+    try {
+      const r = await fetch(API, {method:"POST", signal, body:json,
+        headers:{Authorization:`Bearer ${S.key}`, "Content-Type":"application/json", "X-OpenRouter-Title":"Meeting Transcriber Web"}});
+      if (!r.ok) {
+        const msg = {401:"API 키를 확인하세요 (설정)", 402:"잔액 부족 · OpenRouter에서 충전하세요"}[r.status] || `서버 오류 (${r.status})`;
+        let detail = ""; try { detail = (await r.text()).slice(0, 200); } catch {}
+        last = new Error(msg + (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 402 && detail ? " · " + detail : ""));
+        if ([400, 401, 402, 403, 404, 413].includes(r.status)) throw Object.assign(last, {final:true});
+      } else {
+        const d = await r.json();
+        if (typeof d.text !== "string") throw new Error("서버 응답 형식 오류");
+        return m.diarize && d.segments && d.segments.length ? speakers(d.segments, offset) : d.text.trim();
+      }
+    } catch (e) {
+      if (e.name === "AbortError" || e.final) throw e;
+      last = last || new Error("인터넷 연결 끊김 · 다시 시도하세요");
+      if (!(e.message || "").startsWith("서버")) last = new Error("인터넷 연결 끊김 · 다시 시도하세요");
+    }
+    if (a < 4) await new Promise(r => setTimeout(r, 4000 * a));
+  }
+  throw last;
+}
+
+// ---------- 전사
+let wake = null;
+async function keepAwake(on){
+  try { if (on && "wakeLock" in navigator) wake = await navigator.wakeLock.request("screen");
+        else if (!on && wake) { await wake.release(); wake = null; } } catch {}
+}
+function progress(frac, status, hint){
+  $("pBar").style.width = Math.round(frac * 100) + "%";
+  if (status) $("pStatus").textContent = status;
+  if (hint !== undefined) $("pHint").textContent = hint;
+}
+async function run(){
+  if (!S.key) { note("먼저 ⚙︎ 설정에서 OpenRouter API 키를 넣어 주세요"); openSettings(); return; }
+  if (typeof lamejs === "undefined") { note("변환 부품을 불러오지 못했습니다 · 인터넷 연결 후 페이지를 새로 고쳐 주세요"); return; }
+  note(""); S.running = true; S.abort = new AbortController();
+  $("optCard").hidden = true; $("progCard").hidden = false; $("resCard").hidden = true; $("pickCard").hidden = true;
+  await keepAwake(true);
+  const m = model(), t0 = Date.now(), parts = [];
+  try {
+    progress(0.02, "녹음 파일 읽는 중…", "긴 녹음은 30초∼1분 걸릴 수 있어요");
+    let samples = await decode(S.file);
+    S.duration = samples.length / RATE;
+    const per = m.chunk * RATE, n = Math.max(1, Math.ceil(samples.length / per));
+    for (let i = 0; i < n; i++) {
+      if (S.abort.signal.aborted) throw new DOMException("중지", "AbortError");
+      const base = i / n, w = 1 / n;
+      const part = samples.subarray(i * per, Math.min(samples.length, (i + 1) * per));
+      const mp3 = await toMp3(part, f => progress(0.05 + 0.9 * (base + w * 0.25 * f), `변환 중 ${i + 1}/${n}`, ""));
+      progress(0.05 + 0.9 * (base + w * 0.3), `전사 중 ${i + 1}/${n}`, `${clock(i * m.chunk)}∼${clock(Math.min(S.duration, (i + 1) * m.chunk))} 구간 · 보통 1∼3분`);
+      parts.push(await sendChunk(mp3, i * m.chunk, S.abort.signal));
+      progress(0.05 + 0.9 * (base + w));
+    }
+    samples = null;
+    const now = new Date();
+    const when = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const r = {name:S.file.name.replace(/\.[^.]+$/, ""), when, duration:S.duration, model:m.name,
+               cost:S.duration * m.perSec, text:parts.filter(Boolean).join("\n") || "(인식된 말이 없습니다)"};
+    const h = store.get("mt.hist", []); h.unshift(r);
+    while (h.length > 30 || (!store.set("mt.hist", h) && h.length > 1)) h.pop();
+    drawHist();
+    progress(1, "완료");
+    $("progCard").hidden = true; $("pickCard").hidden = false; resetFile();
+    note(`완료 · ${dur(r.duration)} 녹음 · ${dur((Date.now() - t0) / 1000)} 걸림`, "ok");
+    showResult(r); balance();
+  } catch (e) {
+    $("progCard").hidden = true; $("pickCard").hidden = false; $("optCard").hidden = !S.file;
+    if (e.name === "AbortError") note("전사를 중지했습니다", "warn");
+    else if (/decode|EncodingError|지원/.test(e.message + e.name)) note("이 녹음 파일을 읽지 못했습니다 · 음성 메모(m4a)·mp3·wav 파일인지 확인해 주세요");
+    else note((parts.length ? `${parts.length}개 조각까지 전사 후 멈춤 · ` : "") + (e.message || "알 수 없는 오류"));
+  } finally {
+    S.running = false; keepAwake(false);
+  }
+}
+
+// ---------- 파일 고르기
+function resetFile(){ S.file = null; S.duration = 0; $("file").value = ""; $("fileBox").hidden = true; $("pickLabel").hidden = false; $("optCard").hidden = true; }
+async function onFile(f){
+  if (!f) return;
+  note(""); S.file = f; S.duration = 0;
+  $("fName").textContent = f.name;
+  $("fMeta").textContent = `${(f.size / 1048576).toFixed(1)}MB · 길이 확인 중…`;
+  $("pickLabel").hidden = true; $("fileBox").hidden = false; $("optCard").hidden = false; drawCost();
+  // 길이: <audio> 메타데이터로 빠르게 (실패하면 전사할 때 계산)
+  const url = URL.createObjectURL(f), a = new Audio();
+  a.preload = "metadata";
+  const done = () => { URL.revokeObjectURL(url); a.removeAttribute("src"); };
+  a.onloadedmetadata = () => {
+    if (S.file === f && isFinite(a.duration) && a.duration > 0) {
+      S.duration = a.duration; $("fMeta").textContent = `${(f.size / 1048576).toFixed(1)}MB · ${dur(a.duration)}`; drawCost();
+      if (a.duration > 3 * 3600) note("3시간이 넘는 녹음은 폰 메모리가 부족할 수 있어요 · 안 되면 PC 프로그램을 써 주세요", "warn");
+    }
+    done();
+  };
+  a.onerror = () => { if (S.file === f) $("fMeta").textContent = `${(f.size / 1048576).toFixed(1)}MB`; done(); };
+  a.src = url;
+}
+
+// ---------- 설정
+function openSettings(){ $("key").value = S.key; $("key").type = "password"; $("showKey").textContent = "보기"; $("setDlg").showModal(); }
+
+// ---------- 결과 내보내기
+function fileName(){ return (S.result.name || "전사") + "_전사.txt"; }
+async function copy(){
+  try { await navigator.clipboard.writeText(S.result.text); $("copy").textContent = "복사됨 ✓"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("rText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copy").textContent = "길게 눌러 복사"; }
+  setTimeout(() => $("copy").textContent = "복사", 2000);
+}
+function save(){
+  const blob = new Blob(["﻿" + S.result.text.replace(/\n/g, "\r\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function share(){
+  const file = new File([S.result.text], fileName(), {type:"text/plain"});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:S.result.name});
+    else if (navigator.share) await navigator.share({title:S.result.name, text:S.result.text});
+    else { copy(); }
+  } catch (e) { if (e.name !== "AbortError") copy(); }
+}
+
+// ---------- 이벤트
+$("file").addEventListener("change", e => onFile(e.target.files[0]));
+$("change").addEventListener("click", () => { resetFile(); $("file").click(); });
+$("models").addEventListener("click", e => { const b = e.target.closest(".model"); if (!b) return; S.model = b.dataset.id; store.set("mt.model", S.model); drawModels(); });
+$("langs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.lang = b.dataset.v; store.set("mt.lang", S.lang); drawModels(); });
+$("start").addEventListener("click", () => { if (!S.running && S.file) run(); });
+$("cancel").addEventListener("click", () => S.abort && S.abort.abort());
+$("copy").addEventListener("click", copy);
+$("save").addEventListener("click", save);
+$("share").addEventListener("click", share);
+$("hist").addEventListener("click", e => {
+  const h = store.get("mt.hist", []), b = e.target.closest("button"); if (!b) return;
+  const i = Number(b.dataset.i);
+  if (b.classList.contains("del")) { h.splice(i, 1); store.set("mt.hist", h); drawHist(); if (!h.length) $("resCard").hidden = true; }
+  else if (h[i]) showResult(h[i]);
+});
+$("openSet").addEventListener("click", openSettings);
+$("bal").addEventListener("click", balance);
+$("showKey").addEventListener("click", () => { const k = $("key"); k.type = k.type === "password" ? "text" : "password"; $("showKey").textContent = k.type === "password" ? "보기" : "숨기기"; });
+$("setForm").addEventListener("submit", () => {
+  S.key = $("key").value.trim(); store.set("mt.key", S.key); balance();
+  if (S.key) note("");
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.running) keepAwake(true); });
+
+drawModels(); drawHist(); balance();
+if (!S.key) note("처음이면 ⚙︎ 설정에서 OpenRouter API 키를 먼저 넣어 주세요", "warn");
+}
+</script>
+</body>
+</html>
